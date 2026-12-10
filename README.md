@@ -11,7 +11,7 @@ By keeping the two information sources separate until they are combined, BioGrap
 
 > **Correction (Dec 2026):** an earlier version of this README stated that physicochemical features alone exceed FGNNSol. That comparison was not sound. Scored on FGNNSol's own released test proteins, physics-only XGBoost reaches R² ≈ 0.50 against FGNNSol's published 0.578, so it does not exceed it. The claim is withdrawn. What the results do support is narrower and still useful: BioGraphX-Sol reaches this accuracy without predicting structure at all, and the `structure_features/` control measures what adding predicted structure would buy.
 
-> **Note:** the encoder now produces 179 features. The checkpoints in `Models Weights/` and the results quoted in this README come from the earlier 200-feature set. Those checkpoints do not work with the current encoded data and are being regenerated.
+> **Note:** the encoder produces 179 features. The checkpoints in `Models Weights/` and the results in this README were regenerated on that feature set in December 2026; the earlier 200-feature checkpoints are no longer distributed.
 
 ## What's in this repository
 
@@ -23,8 +23,9 @@ By keeping the two information sources separate until they are combined, BioGrap
 | `inference.py` | Unified prediction script - pick a trained checkpoint (or the ensemble) and get a solubility probability for new proteins. |
 | `Raw Data/` | The raw eSOL train/test and *S. cerevisiae* sequence CSVs (`gene`, `sequence`, `solubility`). |
 | `Encoded Data/` | The same proteins run through the encoder (179 features + `Label`) - reproduces byte-for-byte from `Raw Data/`. |
-| `Models Weights/` | 5-seed trained checkpoints for every configuration (trained on the earlier 200-feature set; being regenerated). |
+| `Models Weights/` | 5-seed trained checkpoints for every configuration, on the 179-feature set. |
 | `structure_features/` | Control experiment: 35 descriptors computed from predicted 3D coordinates, and the script that measures whether they add anything beyond the sequence encoding. Not part of the model. |
+| `proxy_validation/` | Control experiment: the same 179 descriptors recomputed on a graph built from AlphaFold3 coordinates instead of sequence separation, testing the structural-proxy premise at matched feature dimensionality. Not part of the model. |
 
 ## Repository structure
 

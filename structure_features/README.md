@@ -128,3 +128,16 @@ structure still carries information the sequence features do not capture.
 
 Reproduce with `structure_ladder.py` as above; the numbers come from a 2-core run and are
 deterministic given the seeds.
+
+## Read alongside `../proxy_validation/`
+
+That directory runs the complementary experiment: instead of *adding* structure descriptors,
+it rebuilds the same 179 descriptors on a graph whose edges come from AlphaFold3 coordinates
+rather than sequence separation. There the proxy recovers 98.6% of the coordinate-derived
+graph's eSOL R² and the two graphs are mutually redundant.
+
+Taken together the two results say something sharper than either alone: the constraint graph
+is a good model of the folded structure's **contact topology** and a poor model of its
+**solvent accessibility and global shape**. The gain measured here comes from RSA, SASA,
+radius of gyration and secondary structure — quantities no contact graph encodes, proxy or
+real.
