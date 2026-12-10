@@ -82,9 +82,12 @@ connectivity (`edge_agreement.csv`):
 predictor: it contains about half of the real contacts, and five in six of its own edges are
 not contacts. Yet its aggregate descriptors recover almost all of the predictive signal.
 
-The correspondence is therefore **statistical, at the level of aggregate topology** —
-triangle counts, degree distributions, betweenness — and not at the level of individual
-contacts. Recall falling with chain length is a real limitation: the sequence-separation
+The correspondence is therefore **statistical, at the level of aggregate topology** — the
+degree distribution, betweenness, clustering spread and contact order that the 179
+descriptors actually summarise — and not at the level of individual contacts. Worth noting
+that this encoding carries no triangle count and only one clustering-coefficient feature
+(`Clustering_std`), so the recovery is achieved through degree, betweenness and contact
+order rather than through any direct measure of local packing. Recall falling with chain length is a real limitation: the sequence-separation
 premise degrades on larger proteins, where contacts are increasingly long-range.
 
 ## Read alongside `../structure_features/`
