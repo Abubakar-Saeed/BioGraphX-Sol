@@ -110,10 +110,11 @@ Use the standard definitions, not the third row: scoring the proxy against this 
 own chemistry-filtered graph measures it against a small, self-defined target and flatters
 the recall.
 
-**This is what makes the claim precise.** Edge by edge the proxy graph is a poor contact
-predictor: under a standard definition it contains under a third of the real contacts, and
-roughly nine in ten of its own edges are not contacts. Yet its aggregate descriptors come
-within 0.0073 R² of the coordinate-derived graph.
+Edge by edge the proxy graph is a poor contact predictor: under a standard definition it
+contains under a third of the real contacts, and roughly nine in ten of its own edges are
+not contacts. Read this with the isolation result below — the graph descriptors themselves
+also disagree across constructions (median |Spearman| 0.222), so there is no level at which
+the two graphs are shown to measure the same thing.
 
 The correspondence is therefore **statistical, at the level of aggregate topology** — the
 degree distribution, betweenness, clustering spread and contact order that the 179
@@ -127,14 +128,18 @@ premise degrades on larger proteins, where contacts are increasingly long-range.
 
 The two experiments answer different questions and neither is complete without the other:
 
-- **Here:** replacing the proxy graph with a predicted contact graph gains only +0.007 eSOL
-  and +0.036 yeast. The proxy **is** a good model of contact topology.
+- **Here:** the graph contributes little either way. Isolated, the sequence graph's 46
+  descriptors give eSOL 0.3591 against 0.3501 from coordinates but yeast 0.0719 against
+  0.1455, and over the shared background the graph adds +0.002 R² on eSOL while costing
+  0.014 on yeast. The two constructions disagree at median |Spearman| 0.222. **Not** a model
+  of contact topology.
 - **`../structure_features/`:** adding 35 accessibility and shape descriptors (RSA, SASA,
   radius of gyration, secondary-structure fractions) gains +0.020 eSOL and +0.071 yeast.
   The proxy is **not** a model of solvent accessibility or global shape.
 
-Together: the constraint graph proxies the folded structure's contact topology, not its
-surface. "Structure adds nothing" and "the proxy is redundant" are both wrong.
+Together: the graph contributes little either way, and the structural information that does
+help comes from accessibility and shape rather than from contact topology. "Structure adds
+nothing" is wrong, and so is "the graph reconstructs contact topology".
 
 ## Reproducing
 

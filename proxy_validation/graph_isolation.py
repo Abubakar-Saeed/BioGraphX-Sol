@@ -39,7 +39,18 @@ GRAPH, SHARED = [], []
 for c in feats:
     (SHARED if np.allclose(A[c].to_numpy(float), B[c].to_numpy(float), rtol=1e-6, atol=1e-9)
      else GRAPH).append(c)
-print(f'{len(GRAPH)} graph-dependent features, {len(SHARED)} identical in both arms\n')
+# The split above is decided on the training proteins. A feature that happened to be
+# numerically identical there but differed elsewhere would be misclassified, so verify the
+# same partition independently on the test and transfer sets before relying on it.
+for _sp in ('test', 'sc'):
+    _A = enc[_sp].set_index(enc[_sp].ID.astype(str))[feats]
+    _B = amap.reindex(_A.index)
+    _same = {c for c in feats
+             if np.allclose(_A[c].to_numpy(float), _B[c].to_numpy(float), rtol=1e-6, atol=1e-9)}
+    _bad = _same.symmetric_difference(set(SHARED))
+    assert not _bad, f'{_sp} classifies these differently from train: {sorted(_bad)}'
+print(f'{len(GRAPH)} graph-dependent features, {len(SHARED)} identical in both arms')
+print('  partition verified independently on train, test and transfer sets\n')
 pd.DataFrame({'feature': GRAPH}).to_csv(f'{a.out}/graph_dependent_features.csv', index=False)
 print('graph-dependent:', ', '.join(GRAPH), '\n', flush=True)
 
