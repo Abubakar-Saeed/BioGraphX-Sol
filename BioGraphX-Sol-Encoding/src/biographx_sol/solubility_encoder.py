@@ -7,9 +7,10 @@ Author: Abubakar Saeed
 Description:
     Master orchestration for the BioGraphX-Sol encoder. Runs
     IDPFeatureExtractor's 60-column per-residue features for a sequence,
-    then aggregates them into the 200 per-protein features actually used by
+    then aggregates them into the 179 per-protein features actually used by
     the models: retained mean/std/min/max per per-residue signal, means over
-    surface-exposed residues and N-/C-terminal 30-residue windows, 10 global
+    N-/C-terminal 30-residue windows (Disorder_AA_Scale_mean and
+    Frustration_mean average surface-exposed residues only), 10 global
     sequence features (pI, charge density, aromaticity, instability index,
     aliphatic index, cysteine count, hydrophobic-stretch statistics, mean
     WALTZ/amyloid propensity), sequence charge-decoration (SCD) and
@@ -20,7 +21,7 @@ Description:
     `run_solubility_pipeline(input_csv, output_csv, chunk_size, n_jobs)` is
     the high-throughput CSV -> CSV entry point used by `run.py`: reads a
     `sequence` column (and `gene` as the ID, optionally `solubility` as the
-    label) and writes one row per protein (`ID, [Label,] <200 features>`).
+    label) and writes one row per protein (`ID, [Label,] <179 features>`).
 """
 
 import os
@@ -44,6 +45,8 @@ from .utils.feature_names import SELECTED_FEATURE_NAMES, SOLUBILITY_FEATURE_NAME
 class SolubilityEncoder:
     _STATS = ('mean', 'std', 'min', 'max')
     _STAT_FN = {'mean': np.mean, 'std': np.std, 'min': np.min, 'max': np.max}
+    # For these signals `<name>_mean` averages surface-exposed residues only.
+    _SURFACE_MEAN_SIGNALS = ('Disorder_AA_Scale', 'Frustration')
 
     def __init__(self):
         self.biophys = BioPhysicsStrategy()
@@ -81,6 +84,7 @@ class SolubilityEncoder:
             )
         self._pr_idx = {n: i for i, n in enumerate(self.per_residue_names)}
 
+        # Signals summarised over the N-/C-terminal windows.
         self.solubility_key_features = [
             "Local_Hydrophobicity", "Local_Charge", "Disorder_AA_Scale",
             "Local_Sheet_Propensity", "Sticker_Density", "Spacer_Density",
@@ -91,12 +95,13 @@ class SolubilityEncoder:
         # Derive, from the selected-feature list, exactly which statistics /
         # regional summaries actually need to be computed.
         wanted = set(SELECTED_FEATURE_NAMES)
-        self._selected_stats = {
-            n: [s for s in self._STATS if f"{n}_{s}" in wanted]
-            for n in self.per_residue_names
-            if any(f"{n}_{s}" in wanted for s in self._STATS)
-        }
-        self._selected_surf = [f for f in self.solubility_key_features if f"{f}_surf" in wanted]
+        self._selected_surf = [f for f in self._SURFACE_MEAN_SIGNALS if f"{f}_mean" in wanted]
+        self._selected_stats = {}
+        for n in self.per_residue_names:
+            stats = [s for s in self._STATS if f"{n}_{s}" in wanted
+                     and not (s == 'mean' and n in self._SURFACE_MEAN_SIGNALS)]
+            if stats:
+                self._selected_stats[n] = stats
         self._selected_nterm = [f for f in self.solubility_key_features if f"{f}_Nterm" in wanted]
         self._selected_cterm = [f for f in self.solubility_key_features if f"{f}_Cterm" in wanted]
         self._wanted = wanted
@@ -218,7 +223,7 @@ class SolubilityEncoder:
         any_surface = bool(np.any(surface_mask))
         for fname in self._selected_surf:
             vals = per_res[:, self._pr_idx[fname]]
-            d[f"{fname}_surf"] = np.mean(vals[surface_mask]) if any_surface else 0.0
+            d[f"{fname}_mean"] = np.mean(vals[surface_mask]) if any_surface else 0.0
 
         # --- N/C-terminal window means ---
         n_term_idx = list(range(min(30, L)))
@@ -267,7 +272,7 @@ class SolubilityEncoderBatch:
 
 def run_solubility_pipeline(input_csv: str, output_csv: str,
                              chunk_size: int = 100, n_jobs: int = 4):
-    """Encode every protein in `input_csv` into the 200 BioGraphX-Sol
+    """Encode every protein in `input_csv` into the 179 BioGraphX-Sol
     features and write `output_csv`.
 
     `input_csv` must have `gene` (used as the output `ID`) and `sequence`

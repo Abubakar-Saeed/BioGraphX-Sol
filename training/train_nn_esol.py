@@ -6,7 +6,7 @@ Trains all three base models together, sharing the same CV folds, because
 the post-hoc ensemble needs graph_only's and esm_only's out-of-fold
 predictions from the SAME split:
 
-  - Physics : 200 BioGraphX-Sol features (pre-encoded CSV)
+  - Physics : 179 BioGraphX-Sol features (pre-encoded CSV)
   - ESM     : esm2_t36_3B_UR50D, 2560-dim mean-pooled per-residue embedding
 4 configs : graph_only / esm_only / gated_hybrid / ensemble (post-hoc alpha blend)
 
@@ -210,7 +210,7 @@ class ESMOnlyNN(nn.Module):
 
 class GatedHybridNN(nn.Module):
     """Gated fusion - mirrors BioGraphX-Net. Physics branch gets more capacity
-    to offset the 2560-vs-200 dimensionality asymmetry."""
+    to offset the 2560-vs-179 dimensionality asymmetry."""
     def __init__(self, phys_dim, dropout=0.3):
         super().__init__()
         self.phys_branch = nn.Sequential(

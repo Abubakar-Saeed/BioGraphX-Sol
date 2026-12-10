@@ -23,7 +23,7 @@ just the already-saved checkpoints.
 `alpha_sweep.csv` additionally reports, for every alpha in the grid, the
 mean +/- SD (across the 5 seeds) of validation R^2 and full-test metrics.
 
-    graph_only : 200 physics features, scaled with the training StandardScaler
+    graph_only : 179 physics features, scaled with the training StandardScaler
     ESM-NN     : ESM-2 embeddings only (2560-dim, no physics features)
 
 Requires
@@ -31,7 +31,7 @@ Requires
     <graph-model-dir>/model_seed<seed>_refit.pt   (from train_nn_esol.py, graph_only/)
     <esm-model-dir>/model_seed<seed>_refit.pt     (from train_nn_esol.py, esm_only/)
     --scaler-path                                 (scaler.pkl saved by train_nn_esol.py)
-    --test-csv        (200 features, e.g. eSol_test_encoded.csv)
+    --test-csv        (179 features, e.g. eSol_test_encoded.csv)
     --esm-dirs        (.npz per-residue embeddings for the test set)
 
 Usage
@@ -108,7 +108,7 @@ def run(args):
     feat_cols = [c for c in test_df.columns
                  if c not in META_COLS and c not in (id_col, tgt_col)
                  and np.issubdtype(test_df[c].dtype, np.number)]
-    assert len(feat_cols) == 200, f"Expected 200 features, got {len(feat_cols)}"
+    assert len(feat_cols) == 179, f"Expected 179 features, got {len(feat_cols)}"
     if args.expected_test_rows:
         assert len(test_df) == args.expected_test_rows, \
             f"expected {args.expected_test_rows} test rows, got {len(test_df)}"

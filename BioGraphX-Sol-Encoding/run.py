@@ -2,7 +2,7 @@
 """
 BioGraphX-Sol feature encoding - CLI entrypoint.
 
-Converts a CSV of protein sequences into 200-dimensional, per-protein
+Converts a CSV of protein sequences into 179-dimensional, per-protein
 biophysical feature vectors for solubility prediction.
 
 Input CSV format
@@ -31,7 +31,7 @@ from biographx_sol import run_solubility_pipeline
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Encode protein sequences into 200 per-protein BioGraphX-Sol features."
+        description="Encode protein sequences into 179 per-protein BioGraphX-Sol features."
     )
     parser.add_argument("--input-file", required=True,
                         help="CSV with gene, sequence, and optional solubility columns.")

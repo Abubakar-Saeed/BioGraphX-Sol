@@ -5,10 +5,10 @@ BioGraphX-Sol - unified inference / evaluation script.
 Predicts solubility for new proteins using one of the five trained
 BioGraphX-Sol configurations from `training/`:
 
-    --model-type xgboost        200 biophysical features only
-    --model-type graph_only     200 biophysical features only (NN)
+    --model-type xgboost        179 biophysical features only
+    --model-type graph_only     179 biophysical features only (NN)
     --model-type esm_only       ESM-2 embedding only
-    --model-type gated_hybrid   200 biophysical features + ESM-2, learned per-protein gate
+    --model-type gated_hybrid   179 biophysical features + ESM-2, learned per-protein gate
     --model-type ensemble       post-hoc alpha-blend of graph_only + esm_only
 
 Unlike BioGraphX-IDP's `inference.py` (which encodes raw sequences on the
@@ -93,7 +93,7 @@ def load_input(input_csv):
     feat_cols = [c for c in df.columns
                  if c not in META_COLS and c not in (id_col, tgt_col)
                  and np.issubdtype(df[c].dtype, np.number)]
-    assert len(feat_cols) == 200, f"Expected 200 features, got {len(feat_cols)}"
+    assert len(feat_cols) == 179, f"Expected 179 features, got {len(feat_cols)}"
     return df, id_col, tgt_col, feat_cols
 
 
@@ -240,7 +240,7 @@ def main():
     parser.add_argument("--model-type", required=True,
                         choices=["xgboost", "graph_only", "esm_only", "gated_hybrid", "ensemble"])
     parser.add_argument("--input-csv", required=True,
-                        help="Pre-encoded CSV from BioGraphX-Sol-Encoding/run.py (200 feature columns).")
+                        help="Pre-encoded CSV from BioGraphX-Sol-Encoding/run.py (179 feature columns).")
     parser.add_argument("--output-csv", required=True)
     parser.add_argument("--model-dir", required=True,
                         help="Root folder with xgboost_models/, graph_only/, esm_only/, gated_hybrid/, ensemble/ "

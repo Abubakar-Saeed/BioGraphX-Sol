@@ -12,7 +12,7 @@ Description:
     (MoRF propensity, FCR/NCPR/polyampholyte, charge patterning kappa,
     sticker/spacer density, contact order) and local biophysical-scale
     features. This is an intermediate, per-residue representation - it is
-    consumed by SolubilityEncoder, which aggregates it into the 200
+    consumed by SolubilityEncoder, which aggregates it into the 179
     per-protein features actually used by the models.
 
     Named `N_PER_RESIDUE` = 60; must stay equal to the number of arrays

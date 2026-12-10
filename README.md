@@ -3,23 +3,25 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**BioGraphX-Sol** is a physicochemical constraint-graph encoder for protein solubility prediction. It converts a protein sequence into 200 per-protein biophysical features (graph topology, frustration, polymer physics, aggregation-hotspot and charge-patterning descriptors aggregated over the sequence) and combines this biophysics stream with ESM-2 evolutionary embeddings, either through a learned per-protein gate or a post-hoc weighted blend.
+**BioGraphX-Sol** is a physicochemical constraint-graph encoder for protein solubility prediction. It converts a protein sequence into 179 per-protein biophysical features (graph topology, frustration, polymer physics, aggregation-hotspot and charge-patterning descriptors aggregated over the sequence) and combines this biophysics stream with ESM-2 evolutionary embeddings, either through a learned per-protein gate or a post-hoc weighted blend.
 
 By keeping the two information sources separate until they are combined, BioGraphX-Sol lets you measure - rather than assume - how much solubility prediction relies on physics versus evolutionary signal. Evaluated against the ProtSATT benchmark protocol (Deng et al., 2026) on eSOL solubility data, with zero-shot transfer to *S. cerevisiae*.
 
 **Primary model:** the **XGBoost + ESM-only NN post-hoc ensemble** (`training/alpha_sweep_xgb_esm.py`), which essentially matches ProtSATT on eSOL (R² = 0.5451 vs. 0.5450) with a fraction of the trainable parameters (~1.44M) and no structure prediction. Physicochemical features alone (plain XGBoost) already exceed FGNNSol, a method that relies on AlphaFold3-predicted structure.
 
+> **Note:** the encoder now produces 179 features. The checkpoints in `Models Weights/` and the results quoted in this README come from the earlier 200-feature set. Those checkpoints do not work with the current encoded data and are being regenerated.
+
 ## What's in this repository
 
 | Component | Description |
 |---|---|
-| `BioGraphX-Sol-Encoding/` | The 200-feature biophysical encoder (graph engine, frustration, aggregation hotspots, sticker/spacer patterning, MoRF propensity, charge decoration). |
+| `BioGraphX-Sol-Encoding/` | The 179-feature biophysical encoder (graph engine, frustration, aggregation hotspots, sticker/spacer patterning, MoRF propensity, charge decoration). |
 | `esm_embeddings.py` | Per-residue ESM-2 embedding generation for a CSV of sequences (identical across the BioGraphX-* repos). |
 | `training/` | Training code for the 5-seed XGBoost baseline, the jointly-trained graph_only / esm_only / gated_hybrid neural configurations, and the post-hoc XGB+ESM ensemble (primary configuration). |
 | `inference.py` | Unified prediction script - pick a trained checkpoint (or the ensemble) and get a solubility probability for new proteins. |
 | `Raw Data/` | The raw eSOL train/test and *S. cerevisiae* sequence CSVs (`gene`, `sequence`, `solubility`). |
-| `Encoded Data/` | The same proteins run through the encoder (200 features + `Label`) - reproduces byte-for-byte from `Raw Data/`. |
-| `Models Weights/` | 5-seed trained checkpoints for every configuration, ready to use with `inference.py` without retraining. |
+| `Encoded Data/` | The same proteins run through the encoder (179 features + `Label`) - reproduces byte-for-byte from `Raw Data/`. |
+| `Models Weights/` | 5-seed trained checkpoints for every configuration (trained on the earlier 200-feature set; being regenerated). |
 
 ## Repository structure
 
@@ -35,13 +37,13 @@ BioGraphX-Sol/
 │   │   ├── interface_profiler.py         # InteractionMotifScanner, InterfacePropensityEstimator
 │   │   ├── residue_feature_extractor.py  # IDPFeatureExtractor - 60-column per-residue feature stack
 │   │   ├── solubility_encoder.py         # SolubilityEncoder(Batch), run_solubility_pipeline - aggregates
-│   │   │                                 # the per-residue stack into the 200 per-protein features
-│   │   └── utils/feature_names.py        # SOLUBILITY_FEATURE_NAMES - the 200 output columns, in order
-│   └── run.py                       # CLI: sequences (CSV) -> 200-feature CSV
+│   │   │                                 # the per-residue stack into the 179 per-protein features
+│   │   └── utils/feature_names.py        # SOLUBILITY_FEATURE_NAMES - the 179 output columns, in order
+│   └── run.py                       # CLI: sequences (CSV) -> 179-feature CSV
 ├── esm_embeddings.py                 # CLI: sequences (CSV) -> per-protein ESM-2 .npz embeddings
 ├── training/
-│   ├── train_xgboost_esol.py         # 200 features -> 5-seed XGBoost
-│   ├── train_nn_esol.py              # 200 features + ESM-2 -> graph_only / esm_only / gated_hybrid
+│   ├── train_xgboost_esol.py         # 179 features -> 5-seed XGBoost
+│   ├── train_nn_esol.py              # 179 features + ESM-2 -> graph_only / esm_only / gated_hybrid
 │   ├── alpha_sweep_xgb_esm.py        # post-hoc XGBoost + ESM-only ensemble (loads saved checkpoints, no retraining)
 │   └── alpha_sweep_graph_esm.py      # post-hoc graph_only + ESM-only ensemble (same, held-out-slice alpha selection)
 ├── inference.py                      # Unified inference + zero-shot evaluation across all 5 configurations
@@ -100,18 +102,18 @@ python run.py --input-file "../Raw Data/eSol_train.csv" \
 
 This reproduces the committed `Encoded Data/eSol_train_encoded.csv` byte-for-byte from `Raw Data/eSol_train.csv` - verified on all 2,787 proteins across the three raw files in this repo.
 
-Output: one row per protein, `ID, [Label,] <200 feature columns>`. The 200 feature names are exported as `biographx_sol.SOLUBILITY_FEATURE_NAMES`.
+Output: one row per protein, `ID, [Label,] <179 feature columns>`. The 179 feature names are exported as `biographx_sol.SOLUBILITY_FEATURE_NAMES`.
 
-### The 200 features
+### The 179 features
 
 | Group | Description |
 |---|---|
-| Graph topology & frustration | Degree, weighted degree, betweenness, closeness, clustering and hybrid-interaction ratio from the residue-interaction graph, plus configurational frustration - summarized per protein (mean/std/min/max, surface-exposed subset, N-/C-terminal windows). |
-| Sequence & physicochemical | Local hydrophobicity/charge/helix/sheet propensity, disorder-promoting-residue scale, secondary-structure prediction fractions, bulkiness, Ramachandran flexibility, autocorrelations - same per-protein summaries. |
+| Graph topology & frustration | Degree, weighted degree, betweenness, closeness, clustering and hybrid-interaction ratio from the residue-interaction graph, plus configurational frustration - summarized per protein (mean/std/min/max, N-/C-terminal windows; `Frustration_mean` averages surface-exposed residues only). |
+| Sequence & physicochemical | Local hydrophobicity/charge/helix/sheet propensity, disorder-promoting-residue scale, secondary-structure prediction fractions, bulkiness, Ramachandran flexibility, autocorrelations - same per-protein summaries (`Disorder_AA_Scale_mean` averages surface-exposed residues only). |
 | Polymer physics & charge patterning | FCR, NCPR, polyampholyte score, charge-patterning kappa, sequence charge decoration (SCD), N/C-terminal charge asymmetry, sticker/spacer density and dispersion, multi-scale sequence complexity (windows 5/10/25/50) and its cross-scale variance. |
 | Aggregation & interface | MoRF core/flank/dip score, interface propensity, motif density, and 5 aggregation-hotspot features (a hydrophobicity + sheet-propensity - |charge| score used to flag aggregation-prone stretches: max, top-5 mean, hotspot count and position variance, overall mean). |
 | Global sequence properties | Isoelectric point, net charge, charge density, aromaticity, instability index, aliphatic index, cysteine count, hydrophobic-stretch statistics, mean WALTZ/amyloid propensity. |
-| **Total** | **200** - a statistical-summary representation over the same per-residue signal family BioGraphX-IDP uses for disorder prediction, computed entirely from sequence with no dependence on experimental or predicted 3D structure. |
+| **Total** | **179** - a statistical-summary representation over the same per-residue signal family BioGraphX-IDP uses for disorder prediction, computed entirely from sequence with no dependence on experimental or predicted 3D structure. |
 
 You can also use the encoder directly from Python:
 
@@ -120,7 +122,7 @@ import sys; sys.path.insert(0, "BioGraphX-Sol-Encoding/src")
 from biographx_sol import SolubilityEncoder
 
 encoder = SolubilityEncoder()
-features = encoder.encode_protein("P0A6F5", "MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAP")  # (200,) float32 array
+features = encoder.encode_protein("P0A6F5", "MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAP")  # (179,) float32 array
 ```
 
 ## 2. ESM-2 embedding generation
@@ -154,7 +156,7 @@ python training/train_nn_esol.py \
 
 Both scripts run 5 seeds (`--seeds`, default `2024 2025 2026 2027 2028`) with the ProtSATT protocol: 5-fold CV inside the 2019-protein train split to pick a stopping point (best `n_estimators` / epoch), then a refit on the full train set, evaluated once on the full 660-protein test set. `train_nn_esol.py` also writes the fitted `StandardScaler` (`scaler.pkl`) - `inference.py` needs this to normalize new proteins the same way the physics features were normalized at training time.
 
-Pretrained checkpoints for all 5 configurations are already included in `Models Weights/` - you don't need to retrain to use `inference.py`.
+The checkpoints in `Models Weights/` were trained on the earlier 200-feature set, so retrain before using `inference.py` until regenerated checkpoints are published.
 
 ### Post-hoc ensembles (no retraining)
 
@@ -216,7 +218,7 @@ python inference.py --model-type ensemble \
 
 ## Notes
 
-- The 200-feature encoder and the ESM-2 mean-pooling both operate purely on sequence - no experimental or predicted structure is used anywhere in the pipeline.
+- The 179-feature encoder and the ESM-2 mean-pooling both operate purely on sequence - no experimental or predicted structure is used anywhere in the pipeline.
 - The eSOL 2019/660 split and the 108-protein *S. cerevisiae* zero-shot benchmark follow the GATSol/ProtSATT protocol exactly, so results are directly comparable to published baselines on the same splits.
 
 

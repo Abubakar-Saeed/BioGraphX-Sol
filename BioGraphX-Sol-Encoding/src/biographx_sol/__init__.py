@@ -2,7 +2,7 @@
 BioGraphX-Sol encoding package.
 
 Physicochemical constraint-graph encoder that converts a protein sequence
-into a 200-dimensional, per-protein biophysical feature vector for
+into a 179-dimensional, per-protein biophysical feature vector for
 solubility prediction. All edge/distance reasoning is sequence-based
 (linear residue separation) - there is no dependency on experimental or
 predicted 3D structure.
@@ -19,9 +19,9 @@ residue_feature_extractor.py IDPFeatureExtractor      - 60-column per-residue fe
 solubility_encoder.py        SolubilityEncoder,
                               SolubilityEncoderBatch,
                               run_solubility_pipeline  - aggregates per-residue features into the
-                                                         200 per-protein features and drives the
+                                                         179 per-protein features and drives the
                                                          CSV -> CSV pipeline
-utils/feature_names.py       SOLUBILITY_FEATURE_NAMES - the 200 output column names, in order
+utils/feature_names.py       SOLUBILITY_FEATURE_NAMES - the 179 output column names, in order
 """
 
 from .biophysics import BioPhysicsStrategy

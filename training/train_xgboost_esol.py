@@ -75,7 +75,7 @@ def run(args):
     excl = {"gene", target, "sequence", "pdb_filename", "ID", "uniprot"}
     feats = [c for c in train_df.columns if c not in excl]
 
-    assert len(feats) == 200, f"Expected 200 features, got {len(feats)}"
+    assert len(feats) == 179, f"Expected 179 features, got {len(feats)}"
     if args.expected_test_rows is not None:
         assert len(test_df) == args.expected_test_rows, \
             f"Expected {args.expected_test_rows} test rows, got {len(test_df)}"
@@ -210,7 +210,7 @@ def run(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train the 5-seed XGBoost baseline on 200 BioGraphX-Sol features.")
+    parser = argparse.ArgumentParser(description="Train the 5-seed XGBoost baseline on 179 BioGraphX-Sol features.")
     parser.add_argument("--train-csv", default="eSol_train_encoded.csv")
     parser.add_argument("--test-csv", default="eSol_test_encoded.csv")
     parser.add_argument("--model-dir", default="models_protsatt")

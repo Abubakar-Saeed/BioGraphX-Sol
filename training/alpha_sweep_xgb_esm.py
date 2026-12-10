@@ -29,7 +29,7 @@ Requires
 --------
     <xgb-model-dir>/seed_<seed>.json                     (from train_xgboost_esol.py)
     <esm-model-dir>/model_seed<seed>_refit.pt             (from train_nn_esol.py, esm_only/)
-    --test-csv        (200 features, e.g. eSol_test_encoded.csv)
+    --test-csv        (179 features, e.g. eSol_test_encoded.csv)
     --esm-dirs        (.npz per-residue embeddings for the test set)
 
 Usage
@@ -94,7 +94,7 @@ def run(args):
     feat_cols = [c for c in test_df.columns
                  if c not in META_COLS and c not in (id_col, tgt_col)
                  and np.issubdtype(test_df[c].dtype, np.number)]
-    assert len(feat_cols) == 200, f"Expected 200 features, got {len(feat_cols)}"
+    assert len(feat_cols) == 179, f"Expected 179 features, got {len(feat_cols)}"
     if args.expected_test_rows:
         assert len(test_df) == args.expected_test_rows, \
             f"expected {args.expected_test_rows} test rows, got {len(test_df)}"
