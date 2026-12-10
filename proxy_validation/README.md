@@ -1,4 +1,23 @@
-# Validating the structural proxy against real coordinates
+# Validating the structural proxy against AlphaFold3 coordinates
+
+> ## Read this first
+>
+> **133 of the 179 descriptors are byte-identical between the two graph constructions.**
+> They are computed from the sequence and never touch the graph. Only 46 respond to it. So
+> the full-model comparison below holds 74% of its input fixed, and the shared 133 features
+> on their own reach eSOL R² 0.4977 against the full model's 0.4999.
+>
+> The full-model numbers therefore **do not** show that the sequence graph recovers
+> structural information. `graph_isolation.py` compares the 46 graph-dependent features
+> directly, and that is the comparison to read. Its finding: the two constructions give
+> similar within-benchmark prediction (0.3591 sequence against 0.3501 AlphaFold3) while
+> disagreeing about most individual descriptors (median Spearman 0.222) and most individual
+> contacts (29.7% recall). On cross-species transfer the coordinate graph is twice as
+> informative (yeast 0.1455 against 0.0719).
+>
+> Two substantially different graphs supporting similar within-benchmark prediction is a
+> real observation. Structural recovery is not what it demonstrates.
+
 
 BioGraphX builds its interaction graph from **sequence separation**: two residues may form
 an edge if they are close enough along the chain and their side chains are chemically
@@ -155,6 +174,10 @@ same residues in both arms.
 | `graph_comparison_summary.csv`, `graph_comparison_per_seed.csv` | results at 1.00× |
 | `graph_comparison_summary_scale0.85.csv`, `..._scale1.15.csv` | sensitivity arms |
 | `edge_agreement.csv` | per-protein edge statistics |
+| `graph_isolation.py` | **the comparison that actually isolates the graph** — 46 features, five configurations |
+| `graph_isolation_summary.csv`, `graph_isolation_per_seed.csv` | its results |
+| `graph_dependent_features.csv` | the 46 descriptors that respond to the graph |
+| `graph_feature_correlation.csv` | per-feature Spearman and Pearson between the two arms |
 | `controls.py` | the dimensionality control and the standard-contact-definition control |
 | `control_dimensionality.csv`, `control_contact_definitions.csv` | their output |
 
@@ -181,3 +204,33 @@ Stated here rather than left for a reader to find:
 - **No confidence intervals** on the two deltas yet. Five seeds, all positive, is a sign
   test at p = 0.031 one-sided.
 - **One structure source**, and glycine uses CA for want of a side chain.
+
+## The isolation result
+
+| configuration | n feat | eSOL R² | yeast R² |
+|---|---|---|---|
+| graph features only, sequence graph | 46 | 0.3591 ± 0.0045 | 0.0719 ± 0.0096 |
+| graph features only, AlphaFold3 graph | 46 | 0.3501 ± 0.0038 | **0.1455 ± 0.0051** |
+| **shared background only, no graph** | **133** | **0.4977 ± 0.0028** | **0.3861 ± 0.0112** |
+| shared + sequence graph (= published 179) | 179 | 0.4999 ± 0.0027 | 0.3726 ± 0.0060 |
+| shared + AlphaFold3 graph | 179 | 0.5080 ± 0.0020 | 0.4066 ± 0.0129 |
+
+```
+the sequence graph buys, over the shared background   eSOL +0.0021   yeast -0.0135
+the AF3 graph buys, over the shared background        eSOL +0.0102   yeast +0.0205
+```
+
+Three readings, stated plainly because they are not all favourable:
+
+1. **This encoding's predictive power is in its sequence-derived physicochemical
+   descriptors, not its graph topology.** The graph adds +0.002 R² on eSOL and *costs*
+   0.014 on cross-species transfer.
+2. **The two graph constructions disagree about what they measure.** Median |Spearman|
+   0.222 across the 46; 26 of 46 below 0.3. `Degree_std` averages 6.30 against 2.31 at
+   ρ = −0.003. The descriptors that agree best are those where the graph term is diluted by
+   sequence terms, plus betweenness (ρ = 0.906), which genuinely tracks.
+3. **The proxy's topology does not transfer across species.** Graph-only yeast R² 0.0719
+   against 0.1455 from coordinates. Within eSOL the sequence graph is marginally ahead.
+
+Withdrawn on the strength of this: any claim that the proxy "recovers" a stated percentage
+of structural signal, and any claim that it is a good model of contact topology.
