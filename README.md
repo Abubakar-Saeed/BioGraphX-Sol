@@ -7,7 +7,9 @@
 
 By keeping the two information sources separate until they are combined, BioGraphX-Sol lets you measure - rather than assume - how much solubility prediction relies on physics versus evolutionary signal. Evaluated against the ProtSATT benchmark protocol (Deng et al., 2026) on eSOL solubility data, with zero-shot transfer to *S. cerevisiae*.
 
-**Primary model:** the **XGBoost + ESM-only NN post-hoc ensemble** (`training/alpha_sweep_xgb_esm.py`), which essentially matches ProtSATT on eSOL (R² = 0.5451 vs. 0.5450) with a fraction of the trainable parameters (~1.44M) and no structure prediction. Physicochemical features alone (plain XGBoost) already exceed FGNNSol, a method that relies on AlphaFold3-predicted structure.
+**Primary model:** the **XGBoost + ESM-only NN post-hoc ensemble** (`training/alpha_sweep_xgb_esm.py`), which essentially matches ProtSATT on eSOL (R² = 0.5453 vs. 0.5450) with a fraction of the trainable parameters (~1.44M) and no structure prediction.
+
+> **Correction (Dec 2026):** an earlier version of this README stated that physicochemical features alone exceed FGNNSol. That comparison was not sound. Scored on FGNNSol's own released test proteins, physics-only XGBoost reaches R² ≈ 0.50 against FGNNSol's published 0.578, so it does not exceed it. The claim is withdrawn. What the results do support is narrower and still useful: BioGraphX-Sol reaches this accuracy without predicting structure at all, and the `structure_features/` control measures what adding predicted structure would buy.
 
 > **Note:** the encoder now produces 179 features. The checkpoints in `Models Weights/` and the results quoted in this README come from the earlier 200-feature set. Those checkpoints do not work with the current encoded data and are being regenerated.
 
