@@ -88,3 +88,43 @@ available from sequence alone. So the ladder includes `P + length only` and
 `P+S without S_length`: if a P+S gain vanished once length was removed, it was never
 structural information. Report all five rows together — the two controls are what make the
 headline delta interpretable.
+
+## Results (179-feature encoder, five seeds)
+
+Committed as `structure_ladder_summary.csv` and `structure_ladder_per_seed.csv`.
+
+| Feature set | n | eSOL R² | eSOL AUC | *S. cerevisiae* R² | yeast AUC |
+|---|---|---|---|---|---|
+| P: sequence only (published) | 179 | 0.5007 ± 0.0045 | 0.8745 | 0.3766 ± 0.0068 | 0.8557 |
+| S: structure only | 35 | 0.3741 ± 0.0039 | 0.8153 | 0.3141 ± 0.0083 | 0.8227 |
+| **P+S** | 214 | **0.5203 ± 0.0013** | **0.8828** | **0.4471 ± 0.0051** | **0.8639** |
+| P + length only | 180 | 0.4996 ± 0.0030 | 0.8734 | 0.3755 ± 0.0102 | 0.8514 |
+| P+S without `S_length` | 213 | 0.5193 ± 0.0025 | 0.8817 | 0.4404 ± 0.0076 | 0.8607 |
+
+```
+structure adds        eSOL +0.0197   yeast +0.0705
+length alone adds     eSOL -0.0010   yeast -0.0012
+structure, no length  eSOL +0.0186   yeast +0.0638
+```
+
+**Predicted 3D structure adds real predictive value beyond the sequence encoding**, and the
+gain is larger on cross-species transfer (+0.07 R² on *S. cerevisiae*) than within eSOL
+(+0.02). Every one of the five seeds improves on both evaluation sets — eSOL deltas
++0.015 to +0.027, yeast +0.059 to +0.084 — so this is not seed noise.
+
+The controls rule out the obvious confounder. Chain length alone buys nothing (−0.001 and
+−0.001, both within seed scatter), and removing `S_length` from P+S leaves most of the gain
+intact (+0.019 / +0.064). The information is structural, not a length proxy.
+
+Structure alone is clearly worse than sequence alone on eSOL (0.374 against 0.501), so the
+two sources are complementary rather than one dominating.
+
+**What this means for the sequence-only framing.** The sequence encoder's surface and
+contact-order descriptors are not substitutes for the structural quantities they were
+intended to approximate — if they were, P+S would not improve on P. The honest reading is
+narrower than "structure is unnecessary": BioGraphX-Sol reaches competitive accuracy without
+any structure prediction, which is useful when no structure is available, and predicted
+structure still carries information the sequence features do not capture.
+
+Reproduce with `structure_ladder.py` as above; the numbers come from a 2-core run and are
+deterministic given the seeds.
