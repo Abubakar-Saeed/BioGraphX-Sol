@@ -22,6 +22,7 @@ By keeping the two information sources separate until they are combined, BioGrap
 | `Raw Data/` | The raw eSOL train/test and *S. cerevisiae* sequence CSVs (`gene`, `sequence`, `solubility`). |
 | `Encoded Data/` | The same proteins run through the encoder (179 features + `Label`) - reproduces byte-for-byte from `Raw Data/`. |
 | `Models Weights/` | 5-seed trained checkpoints for every configuration (trained on the earlier 200-feature set; being regenerated). |
+| `structure_features/` | Control experiment: 35 descriptors computed from predicted 3D coordinates, and the script that measures whether they add anything beyond the sequence encoding. Not part of the model. |
 
 ## Repository structure
 

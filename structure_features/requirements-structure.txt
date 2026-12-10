@@ -1,0 +1,5 @@
+# Extra dependencies for extract_structure_features.py only.
+# structure_ladder.py needs nothing beyond the repository's own requirements.txt.
+biopython>=1.81
+freesasa>=2.2
+pydssp>=0.9
