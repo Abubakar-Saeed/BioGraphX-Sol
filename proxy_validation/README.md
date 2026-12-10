@@ -7,7 +7,7 @@ usually near each other in space — so the graph is described as a constraint-b
 structural proxy.
 
 This directory tests that premise directly. The same 179 descriptors are recomputed on a
-graph whose edges come from **measured 3D distances** in an AlphaFold3 model, and the two
+graph whose edges come from **AlphaFold3-predicted 3D distances**, and the two
 feature sets are compared under an identical model with identical splits, **at identical
 feature dimensionality**.
 
@@ -46,13 +46,19 @@ Five seeds, published hyperparameters, published protocol.
 | **AlphaFold3 contact graph** | 179 | **0.5080 ± 0.0029** | **0.8773** | **0.4128 ± 0.0058** | **0.8664** |
 | both graphs | 358 | 0.5074 ± 0.0046 | 0.8773 | 0.3961 ± 0.0059 | 0.8590 |
 
-**The sequence-derived proxy recovers 98.6% of the coordinate-derived graph's R² on eSOL and
-91.2% on the cross-species transfer set, with no structure prediction.** Combining both
-graphs does not improve on the coordinate-derived graph alone, so the two are largely
-redundant — which is the clearest evidence that they carry the same information.
+**The coordinate-derived graph leads by 0.0073 R² on eSOL and 0.0362 on the cross-species
+set** — ahead on every seed, by +0.003 to +0.011 and +0.029 to +0.041. So the deterministic
+proxy reaches most of what a predicted-coordinate graph reaches, at identical feature
+dimensionality and with no structure prediction, and its shortfall is five times larger
+across species than within eSOL.
 
-The coordinate graph is ahead on every seed, by +0.003 to +0.011 on eSOL and +0.029 to
-+0.041 on yeast. The deficit is five times larger across species than within eSOL.
+> **Two things this does not show.** First, the combined 358-feature row is *not* evidence
+> that the graphs are redundant. It scores below the coordinate graph alone, but a control
+> replacing the 179 proxy columns with row-shuffled, information-free columns of the same
+> shape costs about the same (yeast −0.013 against −0.016), so the shortfall is a
+> dimensionality effect. On eSOL the real columns beat the shuffled ones by +0.0065, which
+> points weakly the other way. Second, these are *predicted* coordinates, so the comparison
+> bounds the proxy against a structure predictor, not against ground truth.
 
 ### Cutoff sensitivity
 
@@ -73,14 +79,22 @@ connectivity (`edge_agreement.csv`):
 
 | | |
 |---|---|
-| recall — real side-chain contacts the proxy graph contains | 0.519 ± 0.109 |
-| precision — proxy edges that are real contacts | 0.080 ± 0.013 |
-| proxy interaction edges per real contact | ≈ 6 |
-| correlation of recall with chain length | −0.45 |
+| ground truth | recall | precision |
+|---|---|---|
+| any heavy-atom pair < 5 Å, \|i−j\| ≥ 3 | **0.297** | 0.123 |
+| Cβ–Cβ < 8 Å (CA for Gly), \|i−j\| ≥ 3 | **0.281** | 0.111 |
+| this directory's own interaction-typed 3D graph | 0.519 | 0.080 |
+
+Correlation of recall with chain length: −0.45.
+
+Use the standard definitions, not the third row: scoring the proxy against this directory's
+own chemistry-filtered graph measures it against a small, self-defined target and flatters
+the recall.
 
 **This is what makes the claim precise.** Edge by edge the proxy graph is a poor contact
-predictor: it contains about half of the real contacts, and five in six of its own edges are
-not contacts. Yet its aggregate descriptors recover almost all of the predictive signal.
+predictor: under a standard definition it contains under a third of the real contacts, and
+roughly nine in ten of its own edges are not contacts. Yet its aggregate descriptors come
+within 0.0073 R² of the coordinate-derived graph.
 
 The correspondence is therefore **statistical, at the level of aggregate topology** — the
 degree distribution, betweenness, clustering spread and contact order that the 179
@@ -94,9 +108,8 @@ premise degrades on larger proteins, where contacts are increasingly long-range.
 
 The two experiments answer different questions and neither is complete without the other:
 
-- **Here:** replacing the proxy graph with a real contact graph gains +0.007 eSOL and
-  +0.036 yeast, and the graphs are mutually redundant. The proxy **is** a good model of
-  contact topology.
+- **Here:** replacing the proxy graph with a predicted contact graph gains only +0.007 eSOL
+  and +0.036 yeast. The proxy **is** a good model of contact topology.
 - **`../structure_features/`:** adding 35 accessibility and shape descriptors (RSA, SASA,
   radius of gyration, secondary-structure fractions) gains +0.020 eSOL and +0.071 yeast.
   The proxy is **not** a model of solvent accessibility or global shape.
@@ -142,3 +155,29 @@ same residues in both arms.
 | `graph_comparison_summary.csv`, `graph_comparison_per_seed.csv` | results at 1.00× |
 | `graph_comparison_summary_scale0.85.csv`, `..._scale1.15.csv` | sensitivity arms |
 | `edge_agreement.csv` | per-protein edge statistics |
+| `controls.py` | the dimensionality control and the standard-contact-definition control |
+| `control_dimensionality.csv`, `control_contact_definitions.csv` | their output |
+
+## Known limitations
+
+Stated here rather than left for a reader to find:
+
+- **The coordinates are predicted.** This bounds the proxy against AlphaFold3, not against
+  experimental structure. The proxy could be closer to the true structure than to AF3's
+  estimate of it, so the coordinate-derived graph is not an upper bound.
+- **The Ångström cutoffs have no published equivalent** of the encoder's sequence-separation
+  thresholds. The ±15% sweep scales them all by one factor, so it tests the graph's overall
+  tightness and never the *relative* calibration between interaction types — which is the
+  part with no basis in the original design.
+- **The chemistry mix shifts.** Share of non-backbone edges: hydrogen bonds 31.8% in the
+  proxy graph against 13.8% in the coordinate graph, salt bridges 8.5% against 1.5%. Strict
+  heavy-atom criteria applied to predicted coordinates without hydrogens miss hydrogen bonds
+  that sit at 3.6–4.0 Å. "The same rules with a different distance criterion" is true of the
+  code and only loosely true of the resulting graph.
+- **The decay term was ported unchanged** from residues to Ångströms. Sequence separations
+  spread across their range while contact distances pile up near the cutoff, so edge weights
+  average 0.741 in the proxy graph and 0.670 in the coordinate graph, which never reaches
+  1.0.
+- **No confidence intervals** on the two deltas yet. Five seeds, all positive, is a sign
+  test at p = 0.031 one-sided.
+- **One structure source**, and glycine uses CA for want of a side chain.
