@@ -1,4 +1,20 @@
 #!/usr/bin/env python3
+"""SUPERSEDED -- this script selects alpha on test rows. Do not use it as the primary
+procedure.
+
+It chooses the blending weight by maximising R2 on the first 268 rows of the *test* set,
+which is selection on evaluation data. A reviewer of the 2026 submission raised exactly
+this, and the primary configuration now selects alpha on *training* out-of-fold predictions
+instead. That procedure gives alpha = 0.60 on all five seeds and R2 = 0.5453 on the eSOL
+test set, against 0.5451 here -- so the leakage did not inflate the published number, but
+the selection was not defensible and has been replaced.
+
+The primary procedure instead pools the five cross-validation folds' held-out predictions
+from the training set, selects alpha on those, and applies the chosen weight to the test set
+once. Nothing from the test set enters the selection. This script is retained only as the
+sensitivity analysis showing what the test-selected weight was.
+
+"""
 """
 BioGraphX-Sol - XGBoost + ESM-only NN post-hoc ensemble.
 

@@ -73,5 +73,9 @@ if not a.only_af3:
     p_, s_, b_ = (summ.loc[n] for n,_ in CFG)
     print(f'\nproxy minus AF3 graph   eSOL {p_.test_R2-s_.test_R2:+.4f}   yeast {p_.sc_R2-s_.sc_R2:+.4f}')
     print(f'both minus proxy        eSOL {b_.test_R2-p_.test_R2:+.4f}   yeast {b_.sc_R2-p_.sc_R2:+.4f}')
-    print(f'proxy recovers {100*p_.test_R2/s_.test_R2:.1f}% of the AF3 graph '
-          f'R2 on eSOL, {100*p_.sc_R2/s_.sc_R2:.1f}% on yeast')
+    # A ratio of these two R2 values reads as a 'recovery fraction' and is not one: 133 of
+    # the 179 descriptors are identical in both arms, so most of what is being compared did
+    # not change. graph_isolation.py makes the comparison that can speak to the graph.
+    print('\nNote: no recovery percentage is reported. These are full-model numbers and 133')
+    print('of the 179 descriptors are identical in both arms -- run graph_isolation.py for')
+    print('the comparison that isolates the 46 descriptors the graph actually changes.')

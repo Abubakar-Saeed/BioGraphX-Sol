@@ -133,11 +133,11 @@ deterministic given the seeds.
 
 That directory runs the complementary experiment: instead of *adding* structure descriptors,
 it rebuilds the same 179 descriptors on a graph whose edges come from AlphaFold3 coordinates
-rather than sequence separation. There the proxy recovers 98.6% of the coordinate-derived
-graph's eSOL R² and the two graphs are mutually redundant.
+rather than sequence separation. Read its opening box first: the full-model comparison
+there cannot show structural recovery, because 133 of the 179 descriptors are identical in
+both arms. Isolated, the graph's own contribution is not distinguishable from zero.
 
-Taken together the two results say something sharper than either alone: the constraint graph
-is a good model of the folded structure's **contact topology** and a poor model of its
-**solvent accessibility and global shape**. The gain measured here comes from RSA, SASA,
-radius of gyration and secondary structure — quantities no contact graph encodes, proxy or
-real.
+Taken together: the graph contributes little either way, and the structural information that
+does help comes from accessibility and shape rather than contact topology. The gain measured
+here comes from RSA, SASA, radius of gyration and secondary structure — quantities no contact
+graph encodes, proxy or real.

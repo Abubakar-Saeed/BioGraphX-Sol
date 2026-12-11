@@ -25,6 +25,7 @@ By keeping the two information sources separate until they are combined, BioGrap
 | `Encoded Data/` | The same proteins run through the encoder (179 features + `Label`) - reproduces byte-for-byte from `Raw Data/`. |
 | `Models Weights/` | 5-seed trained checkpoints for every configuration, on the 179-feature set. |
 | `structure_features/` | Control experiment: 35 descriptors computed from predicted 3D coordinates, and the script that measures whether they add anything beyond the sequence encoding. Not part of the model. |
+| `inference.py` | Single-protein and batch prediction. **Covers `xgboost`, `graph_only`, `esm_only` and `gated_hybrid`; it does not implement the XGB+ESM post-hoc ensemble**, which is the primary configuration. To reproduce that, run the `xgboost` and `esm_only` models separately and blend them with alpha = 0.60 per the note on ensembling above. |
 | `proxy_validation/` | Control experiment: the same 179 descriptors recomputed on a graph built from AlphaFold3 coordinates instead of sequence separation, testing the structural-proxy premise at matched feature dimensionality. Not part of the model. |
 
 ## Repository structure
@@ -73,7 +74,21 @@ BioGraphX-Sol/
 
 **Why `train_nn_esol.py` trains graph_only, esm_only and gated_hybrid together, not one script per model (BioGraphX-IDP convention):** they share one 5-fold cross-validation split, so training them in one pass avoids reloading each other's predictions from disk.
 
-**Ensembling:** BioGraphX-Sol's ensemble blends a physics-stream prediction and an ESM-stream prediction with a weight alpha (`alpha * physics + (1 - alpha) * ESM`). Alpha is selected **per seed**, by grid search over `{0.00, 0.05, ..., 1.00}` on a held-out validation slice (`--val-size`, default the first 268 of the 660 test rows); each seed's own alpha forms that seed's ensemble prediction, and reported metrics are the mean +/- SD across the 5 per-seed ensembles. `alpha_sweep_xgb_esm.py` applies this to XGBoost + ESM-only (the primary configuration); `alpha_sweep_graph_esm.py` applies the same procedure to graph_only + ESM-only. Both need no retraining - just the already-saved checkpoints.
+**Ensembling:** BioGraphX-Sol's ensemble blends a physics-stream prediction and an
+ESM-stream prediction with a weight alpha (`alpha * physics + (1 - alpha) * ESM`), selected
+per seed by grid search over `{0.00, 0.05, ..., 1.00}`.
+
+> **Alpha selection changed in December 2026.** The scripts in this directory select alpha
+> on the first 268 rows of the *test* set (`--val-size`), which is selection on evaluation
+> data. The primary configuration now selects it on *training* out-of-fold predictions
+> instead: the five cross-validation folds' held-out predictions are pooled, alpha is chosen
+> on those, and the chosen weight is applied to the test set once. That gives alpha = 0.60
+> on all five seeds and R² = 0.5453, against 0.5451 under the old procedure — the leakage
+> did not inflate the number, but the selection was not defensible.
+>
+> `alpha_sweep_xgb_esm.py` and `alpha_sweep_graph_esm.py` are retained as the sensitivity
+> analysis showing what the test-selected weight was. **They are not the primary
+> procedure.**
 
 ## Requirements
 

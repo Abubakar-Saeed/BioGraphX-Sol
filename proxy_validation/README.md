@@ -83,13 +83,15 @@ across species than within eSOL.
 
 Every cutoff scaled together, AlphaFold3-graph configuration:
 
-| scale | eSOL R² | yeast R² | proxy recovers (eSOL / yeast) |
-|---|---|---|---|
-| 0.85× | 0.5114 ± 0.0018 | 0.4126 ± 0.0056 | 97.9% / 91.3% |
-| 1.00× | 0.5080 ± 0.0029 | 0.4128 ± 0.0058 | 98.6% / 91.2% |
-| 1.15× | 0.5122 ± 0.0015 | 0.3970 ± 0.0104 | 97.8% / 94.9% |
+| scale | eSOL R² | yeast R² |
+|---|---|---|
+| 0.85× | 0.5114 ± 0.0018 | 0.4126 ± 0.0056 |
+| 1.00× | 0.5080 ± 0.0029 | 0.4128 ± 0.0058 |
+| 1.15× | 0.5122 ± 0.0015 | 0.3970 ± 0.0104 |
 
-The conclusion does not depend on the cutoff choice.
+The conclusion does not depend on the cutoff choice. Recovery ratios are deliberately not
+shown: these are full-model figures, 133 of the 179 descriptors are identical in both arms,
+and a ratio of R² values computed that way reads as a recovery fraction without being one.
 
 ### Edge-level agreement
 
@@ -116,13 +118,16 @@ not contacts. Read this with the isolation result below — the graph descriptor
 also disagree across constructions (median |Spearman| 0.222), so there is no level at which
 the two graphs are shown to measure the same thing.
 
-The correspondence is therefore **statistical, at the level of aggregate topology** — the
-degree distribution, betweenness, clustering spread and contact order that the 179
-descriptors actually summarise — and not at the level of individual contacts. Worth noting
-that this encoding carries no triangle count and only one clustering-coefficient feature
-(`Clustering_std`), so the recovery is achieved through degree, betweenness and contact
-order rather than through any direct measure of local packing. Recall falling with chain length is a real limitation: the sequence-separation
-premise degrades on larger proteins, where contacts are increasingly long-range.
+The two graphs therefore disagree at the contact level, and the isolation result below shows
+they also disagree at the descriptor level — median |Spearman| 0.222 across the 46
+graph-responsive descriptors. **There is no level at which the two are shown to measure the
+same thing**, so no aggregate-correspondence claim is made here.
+
+Recall falling with chain length is a real limitation: the sequence-separation premise
+degrades on larger proteins, where contacts are increasingly long-range. Note also that this
+encoding carries no triangle count and only one clustering-coefficient feature
+(`Clustering_std`), so its topology descriptors are thinner than those of the
+protein-localisation encoder.
 
 ## Read alongside `../structure_features/`
 
