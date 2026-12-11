@@ -7,7 +7,9 @@
 
 By keeping the two information sources separate until they are combined, BioGraphX-Sol lets you measure - rather than assume - how much solubility prediction relies on physics versus evolutionary signal. Evaluated against the ProtSATT benchmark protocol (Deng et al., 2026) on eSOL solubility data, with zero-shot transfer to *S. cerevisiae*.
 
-**Primary model:** the **XGBoost + ESM-only NN post-hoc ensemble** (`training/alpha_sweep_xgb_esm.py`), which essentially matches ProtSATT on eSOL (R² = 0.5453 vs. 0.5450) with a fraction of the trainable parameters (~1.44M) and no structure prediction.
+**Primary model:** the **XGBoost + ESM-only NN post-hoc ensemble** (`training/alpha_sweep_xgb_esm.py`), which reaches R² ≈ 0.545 on eSOL with a fraction of the trainable parameters (~1.44M) and no structure prediction — comparable to ProtSATT's published 0.5450.
+
+> **On that comparison, Dec 2026:** it is descriptive, not a tested difference, and should not be read as a ranking. Two reasons. A paired test needs the other method's per-protein predictions, and those are not available for ProtSATT, so only point estimates can be set side by side. And the gap is far smaller than the run-to-run variation of our own model: the seed standard deviation is ±0.0039, and the same configuration re-run with different cross-validation fold seeding moves by about 0.0007 — several times the 0.0003 difference from ProtSATT's figure. "Comparable" is as strong a statement as these numbers support; quoting a four-decimal lead over a published point estimate is not.
 
 > **Correction (Dec 2026):** an earlier version of this README stated that physicochemical features alone exceed FGNNSol. That comparison was not sound. Scored on FGNNSol's own released test proteins, physics-only XGBoost reaches R² ≈ 0.50 against FGNNSol's published 0.578, so it does not exceed it. The claim is withdrawn. What the results do support is narrower and still useful: BioGraphX-Sol reaches this accuracy without predicting structure at all, and the `structure_features/` control measures what adding predicted structure would buy.
 
