@@ -66,7 +66,7 @@ class SolubilityEncoder:
             "In_Motif", "Local_Motif_Density",
             "Hydro_Autocorr_Lag1", "Charge_Autocorr_Lag1",
             "Frustration_Entropy_Win7", "Uversky_Distance", "Complexity_Std_Win7",
-            "Global_Disorder_Composition_Bias", "Disorder_AA_Scale_Local", "Surface_Proxy",
+            "Global_Disorder_Composition_Bias", "Disorder_AA_Scale_Local", "Local_Centrality_Index",
             "Local_Edge_Density",
             "Predicted_Helix", "Predicted_Sheet", "Predicted_Coil",
             "OrderDisorder_Pattern_Entropy", "Local_Bulkiness", "Local_Charge_LargeWin",
@@ -219,7 +219,7 @@ class SolubilityEncoder:
                 d[f"{name}_{st}"] = self._STAT_FN[st](col)
 
         # --- surface-exposed residue means ---
-        surface_mask = per_res[:, self._pr_idx['Surface_Proxy']] > 0.5
+        surface_mask = per_res[:, self._pr_idx['Local_Centrality_Index']] > 0.5
         any_surface = bool(np.any(surface_mask))
         for fname in self._selected_surf:
             vals = per_res[:, self._pr_idx[fname]]

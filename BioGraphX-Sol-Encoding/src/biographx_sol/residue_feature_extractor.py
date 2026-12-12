@@ -64,7 +64,7 @@ class IDPFeatureExtractor:
         frustration = self.frustration_analyzer.compute_frustration(g)
         complexity = self.cons_proxy.per_residue_entropy(seq)
 
-        ifprop, surface_proxy = self.ifprop_est.compute_per_residue(g, seq)
+        ifprop, local_centrality_index = self.ifprop_est.compute_per_residue(g, seq)
         disorder_from_ifprop = 1.0 - ifprop
 
         motif_flags = self.motif_scanner.get_per_residue_motif_flags(seq).astype(float)
@@ -317,7 +317,7 @@ class IDPFeatureExtractor:
             frust_entropy, uversky_dist, complexity_std,
             np.full(L, global_disorder_ratio),
             disorder_aa_local,
-            surface_proxy,
+            local_centrality_index,
             local_edge_density,
             pred_helix, pred_sheet, pred_coil,
             od_pattern_entropy,

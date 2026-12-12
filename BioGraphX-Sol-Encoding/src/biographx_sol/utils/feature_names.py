@@ -48,7 +48,7 @@ SELECTED_FEATURE_NAMES = [
     'Aliphatic_Index', 'Degree_Log_mean', 'ProGly_Density_mean', 'Local_Kappa_max',
     'Complexity_W5_mean', 'Frustration_std', 'Local_Hydrophobicity_max', 'Local_Helix_Propensity_max',
     'MoRF_Dip_Score_max', 'Local_Edge_Density_min', 'Frustration_Nterm', 'Hybrid_Ratio_Nterm',
-    'Surface_Proxy_std', 'Interface_Propensity_min', 'Closeness_Log_min', 'Complexity_Scale_Variance_std',
+    'Local_Centrality_Index_std', 'Interface_Propensity_min', 'Closeness_Log_min', 'Complexity_Scale_Variance_std',
     'Frustration_mean', 'MoRF_Dip_Score_min', 'Local_Charge_LargeWin_max', 'Local_Helix_Propensity_min',
     'Local_Hydrophobicity_min', 'Local_Sheet_Propensity_Cterm', 'MoRF_Core_Score_std', 'Weighted_Degree_min',
     'Mean_Hydrophobic_Stretch_Length', 'Local_Motif_Density_mean', 'Local_Bulkiness_mean', 'Predicted_Coil_std',
@@ -57,11 +57,11 @@ SELECTED_FEATURE_NAMES = [
     'Local_Motif_Density_std', 'Charge_Autocorr_Lag1_mean', 'Spacer_Density_std', 'Sticker_Density_Nterm',
     'Clustering_std', 'Spacer_Density_Nterm', 'Polyampholyte_Score_std', 'Local_Charge_Nterm',
     'Cterm_Charge', 'Predicted_Helix_std', 'Complexity_Std_Win7_max', 'Order_Res_Fraction_std',
-    'Surface_Proxy_mean', 'Weighted_Degree_Log_min', 'Complexity_W50_std', 'Disorder_AA_Scale_Local_max',
+    'Local_Centrality_Index_mean', 'Weighted_Degree_Log_min', 'Complexity_W50_std', 'Disorder_AA_Scale_Local_max',
     'Local_Charge_max', 'MoRF_Dip_Score_mean', 'MoRF_Core_Score_Cterm', 'Local_Helix_Propensity_std',
     'Net_Charge_Global_std', 'Max_Hydrophobic_Stretch', 'MoRF_Flank_Score_max', 'Betweenness_Log_mean',
     'Frustration_Entropy_Win7_std', 'MoRF_Flank_Score_mean', 'Sequence_Complexity_std', 'Disorder_from_Ifprop_mean',
-    'MoRF_Core_Score_Nterm', 'Ramachandran_Flexibility_mean', 'Weighted_Degree_std', 'Surface_Proxy_max',
+    'MoRF_Core_Score_Nterm', 'Ramachandran_Flexibility_mean', 'Weighted_Degree_std', 'Local_Centrality_Index_max',
     'Closeness_Log_std', 'Sequence_Complexity_max', 'Disorder_AA_Scale_Cterm',
 ]
 assert len(SELECTED_FEATURE_NAMES) == 179, len(SELECTED_FEATURE_NAMES)

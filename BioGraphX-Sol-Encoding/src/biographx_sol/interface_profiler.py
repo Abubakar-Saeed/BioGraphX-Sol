@@ -60,7 +60,7 @@ class InterfacePropensityEstimator:
         close   = np.nan_to_num(np.array(graph.closeness()),   nan=0.0)
         between_norm = between / (between.max() + 1e-10)
         close_norm = close / (close.max() + 1e-10)
-        surface_proxy = 1.0 / (1.0 + np.exp(-(1.0 - 2.0 * between_norm + close_norm)))
+        local_centrality_index = 1.0 / (1.0 + np.exp(-(1.0 - 2.0 * between_norm + close_norm)))
 
         hyd = np.array([self.biophys.hydrophobicity.get(aa, 0.0) for aa in sequence])
         hyd_min, hyd_max = -4.5, 4.5
@@ -70,6 +70,6 @@ class InterfacePropensityEstimator:
         motif_flags = self.motif_scanner.get_per_residue_motif_flags(sequence).astype(float)
         cons = self.cons_proxy.per_residue_entropy(sequence)
 
-        raw = 0.3 * surface_proxy + 0.25 * hyd_scaled + 0.15 * charge + 0.2 * motif_flags + 0.1 * cons
+        raw = 0.3 * local_centrality_index + 0.25 * hyd_scaled + 0.15 * charge + 0.2 * motif_flags + 0.1 * cons
         p = 1.0 / (1.0 + np.exp(-raw))
-        return p, surface_proxy
+        return p, local_centrality_index
